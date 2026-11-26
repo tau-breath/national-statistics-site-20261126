@@ -5,16 +5,14 @@ const routes = {
   population: { title: 'Population', load: () => import('./pages/population.js') },
   economy: { title: 'Economy', load: () => import('./pages/economy.js') },
   labour: { title: 'Labour', load: () => import('./pages/labour.js') },
-  living: { title: 'Living' },
-  regions: { title: 'Regions' },
+  living: { title: 'Living', load: () => import('./pages/living.js') },
+  regions: { title: 'Regions', load: () => import('./pages/regions.js') },
   compare: { title: 'Compare' },
   data: { title: 'Data' },
   about: { title: 'About' },
 };
 
 const pendingDescriptions = {
-  living: 'Prices, housing, households and life expectancy are being prepared for this desk.',
-  regions: 'The 17-area explorer is being prepared for this desk.',
   compare: 'International and within-Korea comparisons are being prepared for this desk.',
   data: 'The searchable catalogue and CSV export are being prepared for this desk.',
   about: 'The full source register, definitions and accessibility statement are being prepared for this desk.',
@@ -49,8 +47,9 @@ export function wireTheme() {
 function currentRoute() {
   const raw = window.location.hash.replace(/^#\/?/, '') || 'overview';
   const [path = '', query = ''] = raw.split('?');
-  const [name = 'overview', anchor = ''] = path.split('#');
-  return { name: routes[name] ? name : 'overview', anchor, query: new URLSearchParams(query) };
+  const [routePath = '', anchor = ''] = path.split('#');
+  const [name = 'overview', detail = ''] = routePath.split('/');
+  return { name: routes[name] ? name : 'overview', detail, anchor, query: new URLSearchParams(query) };
 }
 
 function updateNavigation(name) {
@@ -62,12 +61,13 @@ function updateNavigation(name) {
 
 function pendingMarkup(name) {
   const number = Object.keys(routes).indexOf(name) + 1;
-  return `<div class="page route-pending"><div class="container pending-grid"><div><p class="eyebrow">NURI data desk · ${routes[name].title}</p><h1 class="page-title">A desk in<br>preparation.</h1><div class="pending-index" aria-hidden="true">${String(number).padStart(2, '0')}</div></div><section class="pending-panel" aria-labelledby="pending-title"><h2 id="pending-title">Not yet published</h2><p>${pendingDescriptions[name]}</p><p>The Overview and Population desks are open now. This page is intentionally explicit about its status; no figures are shown until their sources and reference years are attached.</p><div class="pending-links"><a class="text-link" href="#/overview">Read the overview →</a><a class="text-link" href="#/population">Explore population →</a></div></section></div></div>`;
+  return `
+    <div class="page route-pending"><div class="container pending-grid"><div><p class="eyebrow">NURI data desk · ${routes[name].title}</p><h1 class="page-title">A desk in<br>preparation.</h1><div class="pending-index" aria-hidden="true">${String(number).padStart(2, '0')}</div></div><section class="pending-panel" aria-labelledby="pending-title"><h2 id="pending-title">Not yet published</h2><p>${pendingDescriptions[name]}</p><p>The Overview, Population, Economy, Labour, Living and Regions desks are open now. This page is intentionally explicit about its status; no figures are shown until their sources and reference years are attached.</p><div class="pending-links"><a class="text-link" href="#/overview">Read the overview →</a><a class="text-link" href="#/regions">Explore regions →</a></div></section></div></div>`;
 }
 
 export async function navigate(hash) {
   const version = ++renderVersion;
-  const { name, anchor, query } = currentRoute();
+  const { name, detail, anchor, query } = currentRoute();
   const route = routes[name];
   const main = document.getElementById('main-content');
   updateNavigation(name);
@@ -80,8 +80,7 @@ export async function navigate(hash) {
       if (version !== renderVersion) return;
       main.innerHTML = '';
       main.classList.remove('page');
-      await module.render(main, query);
-      main.classList.add('page');
+      await module.render(main, query, { detail });
     } else {
       main.innerHTML = pendingMarkup(name);
     }

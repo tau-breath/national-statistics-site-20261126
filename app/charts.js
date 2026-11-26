@@ -251,8 +251,56 @@ export function wireCharts(root) {
   root.querySelectorAll('[data-chart]').forEach(wireChart);
 }
 
-// Reserved for the later economy, labour, living, regions and compare desks.
-export function horizontalBars() { throw new Error('horizontalBars is not part of this release'); }
+export function horizontalBars({ id, title, description, items, unit, digits = 1, nameHeader = 'Name', valueHeader = 'Value', toolbar = '' }) {
+  const accessible = chartAccessibleIds();
+  if (!items.length || !items.every((item) => Number.isFinite(item.value))) {
+    throw new Error('horizontalBars requires at least one item with a finite value');
+  }
+  const width = 900;
+  const left = 250;
+  const right = 86;
+  const top = 30;
+  const bottom = 62;
+  const height = Math.max(450, top + bottom + items.length * 40);
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const scale = domain(items.map((item) => item.value), true);
+  const x = (value) => left + (value - scale.low) / (scale.high - scale.low) * plotWidth;
+  const pitch = plotHeight / items.length;
+  const barHeight = Math.min(24, pitch * .6);
+  let graph = svgStart(accessible, title.text, description.text, height, width);
+  for (const tick of ticks(scale)) {
+    const tickX = x(tick);
+    graph += `<line class="grid-line" x1="${tickX}" y1="${top}" x2="${tickX}" y2="${top + plotHeight}"></line><text class="tick-label" x="${tickX}" y="${height - 34}" text-anchor="middle">${number(tick, Number.isInteger(tick) ? 0 : digits)}</text>`;
+  }
+  graph += `<line class="axis-line" x1="${x(0)}" y1="${top}" x2="${x(0)}" y2="${top + plotHeight}"></line><text class="axis-title" x="${left + plotWidth / 2}" y="${height - 8}" text-anchor="middle">${escapeHtml(unitLabel(unit))}</text>`;
+  items.forEach((item, index) => {
+    const label = item.label ?? item.name;
+    const valueX = x(item.value);
+    const baseline = x(0);
+    const y = top + index * pitch + (pitch - barHeight) / 2;
+    const barX = Math.min(baseline, valueX);
+    const barWidth = Math.max(1, Math.abs(baseline - valueX));
+    const tipLabel = item.name;
+    const tipValue = `${number(item.value, digits)} ${unit}`;
+    const valueLabelX = item.value >= 0 ? Math.min(width - 68, barX + barWidth + 8) : Math.max(left + 8, barX - 8);
+    graph += `<text class="tick-label horizontal-bar-label" x="${left - 12}" y="${y + barHeight / 2 + 4}" text-anchor="end">${escapeHtml(label)}</text><rect class="bar-primary" x="${barX}" y="${y}" width="${barWidth}" height="${barHeight}"></rect><text class="tick-label horizontal-bar-value" x="${valueLabelX}" y="${y + barHeight / 2 + 4}" text-anchor="${item.value >= 0 ? 'start' : 'end'}">${number(item.value, digits)}</text><rect class="focus-target" tabindex="0" role="img" aria-label="${escapeHtml(tipLabel)}: ${escapeHtml(tipValue)}" data-tip-label="${escapeHtml(tipLabel)}" data-tip-value="${escapeHtml(tipValue)}" x="0" y="${y - 3}" width="${width}" height="${barHeight + 6}"></rect>`;
+  });
+  graph += '</svg>';
+  const rows = items.map((item) => [item.label ?? item.name, number(item.value, digits)]);
+  return {
+    markup: chartShell({
+      id,
+      title: title.text,
+      description: description.text,
+      toolbar,
+      chart: graph,
+      table: chartTable([nameHeader, `${valueHeader} (${unit})`], rows, `${title.text} (${unit})`),
+      help: 'Use Tab to reach each bar. Its exact value also appears in the table view.',
+    }),
+    wire: () => wireChart(document.getElementById(id)),
+  };
+}
 export function donut({ id, title, description, items, unit = '%', toolbar = '' }) {
   const accessible = chartAccessibleIds();
   const total = items.reduce((sum, item) => sum + item.value, 0);
