@@ -78,7 +78,7 @@ function xAxis(labels) {
 }
 
 function legend(names) {
-  return `<ul class="chart-legend">${names.map((name, index) => `<li><span class="legend-line ${index ? 'secondary' : ''}" aria-hidden="true"></span>${escapeHtml(name)}</li>`).join('')}</ul>`;
+  return `<ul class="chart-legend">${names.map((name, index) => `<li><span class="legend-line ${index ? 'secondary' : ''} series-${index}" aria-hidden="true"></span>${escapeHtml(name)}</li>`).join('')}</ul>`;
 }
 
 function squareLegend(names) {
@@ -137,11 +137,11 @@ export function lineChart({ id, title, description, labels, series, unit, area =
   }
   series.forEach((item, seriesIndex) => {
     const points = item.values.map((value, index) => `${xScale(labels, index)},${yScale(scale)(value)}`).join(' ');
-    graph += `<polyline class="data-line ${seriesIndex ? 'secondary' : ''}" points="${points}"></polyline>`;
+    graph += `<polyline class="data-line ${seriesIndex ? 'secondary' : ''} series-${seriesIndex}" data-series-index="${seriesIndex}" points="${points}"></polyline>`;
     item.values.forEach((value, index) => {
       const label = `${labels[index]} · ${item.name}`;
       const tipValue = `${number(value, Number.isInteger(value) ? 0 : 1)} ${unit}`;
-      graph += `<circle class="point ${seriesIndex ? 'secondary' : ''}" cx="${xScale(labels, index)}" cy="${yScale(scale)(value)}" r="3.5" aria-hidden="true"></circle><circle class="focus-target" tabindex="0" role="img" aria-label="${escapeHtml(label)}: ${escapeHtml(tipValue)}" data-tip-label="${escapeHtml(label)}" data-tip-value="${escapeHtml(tipValue)}" cx="${xScale(labels, index)}" cy="${yScale(scale)(value)}" r="11"></circle>`;
+      graph += `<circle class="point ${seriesIndex ? 'secondary' : ''} series-${seriesIndex}" data-series-index="${seriesIndex}" cx="${xScale(labels, index)}" cy="${yScale(scale)(value)}" r="3.5" aria-hidden="true"></circle><circle class="focus-target" tabindex="0" role="img" aria-label="${escapeHtml(label)}: ${escapeHtml(tipValue)}" data-tip-label="${escapeHtml(label)}" data-tip-value="${escapeHtml(tipValue)}" data-series-index="${seriesIndex}" cx="${xScale(labels, index)}" cy="${yScale(scale)(value)}" r="11"></circle>`;
     });
   });
   graph += '</svg>';
@@ -301,6 +301,48 @@ export function horizontalBars({ id, title, description, items, unit, digits = 1
     wire: () => wireChart(document.getElementById(id)),
   };
 }
+export function scatterPlot({ id, title, description, points, xAxis, yAxis, toolbar = '' }) {
+  const accessible = chartAccessibleIds();
+  if (!points.length || !points.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y))) {
+    throw new Error('scatterPlot requires points with finite x and y values');
+  }
+  const width = 900;
+  const height = 560;
+  const margin = { left: 86, right: 34, top: 36, bottom: 78 };
+  const plotWidth = width - margin.left - margin.right;
+  const plotHeight = height - margin.top - margin.bottom;
+  const xScaleValue = domain(points.map((point) => point.x), false);
+  const yScaleValue = domain(points.map((point) => point.y), false);
+  const x = (value) => margin.left + (value - xScaleValue.low) / (xScaleValue.high - xScaleValue.low) * plotWidth;
+  const y = (value) => margin.top + plotHeight - (value - yScaleValue.low) / (yScaleValue.high - yScaleValue.low) * plotHeight;
+  let graph = svgStart(accessible, title.text, description.text, height, width);
+  for (const tick of ticks(yScaleValue)) {
+    graph += `<line class="grid-line" x1="${margin.left}" y1="${y(tick)}" x2="${margin.left + plotWidth}" y2="${y(tick)}"></line><text class="tick-label" x="${margin.left - 12}" y="${y(tick) + 4}" text-anchor="end">${number(tick, Number.isInteger(tick) ? 0 : yAxis.digits)}</text>`;
+  }
+  for (const tick of ticks(xScaleValue)) {
+    graph += `<line class="grid-line" x1="${x(tick)}" y1="${margin.top}" x2="${x(tick)}" y2="${margin.top + plotHeight}"></line><text class="tick-label" x="${x(tick)}" y="${margin.top + plotHeight + 24}" text-anchor="middle">${number(tick, Number.isInteger(tick) ? 0 : xAxis.digits)}</text>`;
+  }
+  graph += `<line class="axis-line" x1="${margin.left}" y1="${margin.top + plotHeight}" x2="${margin.left + plotWidth}" y2="${margin.top + plotHeight}"></line><line class="axis-line" x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${margin.top + plotHeight}"></line><text class="axis-title" x="${margin.left + plotWidth / 2}" y="${height - 14}" text-anchor="middle">${escapeHtml(xAxis.label)} · ${escapeHtml(xAxis.unit)}</text><text class="axis-title" x="${-(margin.top + plotHeight / 2)}" y="20" text-anchor="middle" transform="rotate(-90)">${escapeHtml(yAxis.label)} · ${escapeHtml(yAxis.unit)}</text>`;
+  points.forEach((point) => {
+    const tipValue = `${xAxis.label}: ${number(point.x, xAxis.digits)} ${xAxis.unit} · ${yAxis.label}: ${number(point.y, yAxis.digits)} ${yAxis.unit}`;
+    graph += `<circle class="scatter-point" cx="${x(point.x)}" cy="${y(point.y)}" r="7" aria-hidden="true"></circle><circle class="focus-target" tabindex="0" role="img" aria-label="${escapeHtml(point.name)}: ${escapeHtml(tipValue)}" data-tip-label="${escapeHtml(point.name)}" data-tip-value="${escapeHtml(tipValue)}" cx="${x(point.x)}" cy="${y(point.y)}" r="13"></circle>`;
+  });
+  graph += '</svg>';
+  const rows = points.map((point) => [point.name, `${number(point.x, xAxis.digits)} ${xAxis.unit}`, `${number(point.y, yAxis.digits)} ${yAxis.unit}`]);
+  return {
+    markup: chartShell({
+      id,
+      title: title.text,
+      description: description.text,
+      toolbar,
+      chart: graph,
+      table: chartTable(['Area', `${xAxis.label} (${xAxis.unit})`, `${yAxis.label} (${yAxis.unit})`], rows, `${title.text}`),
+      help: 'Use Tab to reach each area. Hover or focus a point to hear its name and both values.',
+    }),
+    wire: () => wireChart(document.getElementById(id)),
+  };
+}
+
 export function donut({ id, title, description, items, unit = '%', toolbar = '' }) {
   const accessible = chartAccessibleIds();
   const total = items.reduce((sum, item) => sum + item.value, 0);

@@ -23,7 +23,7 @@ export const overview = {
       id: 'population', label: 'Resident population', korean: '주민등록인구', value: 51.68, display: '51.68',
       unit: 'million', year: 2025, changeValue: -0.1, changeUnit: '%', changeLabel: 'year on year',
       trend: [51.75, 51.81, 51.84, 51.82, 51.79, 51.71, 51.68], trendYears: [2019, 2020, 2021, 2022, 2023, 2024, 2025],
-      route: '#/population', anchor: '#population-trend', source: 'Statistics Korea, Population Estimates',
+      route: '#/population', anchor: '#population-line', source: 'Statistics Korea, Population Estimates',
     },
     {
       id: 'births', label: 'Live births', korean: '출생아 수', value: 246.4, display: '246.4', unit: 'thousand',
@@ -35,7 +35,7 @@ export const overview = {
       id: 'fertility', label: 'Total fertility rate', korean: '합계출산율', value: 0.75, display: '0.75',
       unit: 'births per woman', year: 2024, changeValue: 0.08, changeUnit: '', changeLabel: 'from 0.67 in 2023',
       trend: [0.84, 0.78, 0.72, 0.67, 0.75], trendYears: [2020, 2021, 2022, 2023, 2024],
-      route: '#/population', anchor: '#fertility', source: 'Statistics Korea, Vital Statistics',
+      route: '#/population', anchor: '#fertility-title', source: 'Statistics Korea, Vital Statistics',
     },
     {
       id: 'gdp', label: 'Nominal GDP', korean: '국내총생산', value: 2557.0, display: '2,557.0', unit: 'KRW trillion',

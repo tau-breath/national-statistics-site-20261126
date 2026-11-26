@@ -58,7 +58,7 @@ export async function render(main) {
     columns: [
       { key: 'name', label: 'Area', rowHeader: true, render: (_value, row) => `${escapeHtml(row.name)} <span class="hangul" lang="ko">${row.korean}</span>` },
       { key: 'romanisation', label: 'Korean name' },
-      { key: 'population', label: 'Population (2025)', numeric: true, render: (value) => number(value, 1) },
+      { key: 'population', label: 'Population (million, 2025)', numeric: true, render: (value) => number(value, 3) },
       { key: 'density', label: 'Density (2024)', numeric: true, render: (value) => `${number(value)} /km²` },
     ],
     rows: population.areas.rows,

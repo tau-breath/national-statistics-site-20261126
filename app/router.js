@@ -1,5 +1,5 @@
 // Hash routing with literal dynamic imports. Each route owns its own page module;
-// unfinished desks have a deliberate status view rather than a broken document.
+// each desk loads its own page module without adding to the shell's first load.
 const routes = {
   overview: { title: 'Overview', load: () => import('./pages/overview.js') },
   population: { title: 'Population', load: () => import('./pages/population.js') },
@@ -7,16 +7,11 @@ const routes = {
   labour: { title: 'Labour', load: () => import('./pages/labour.js') },
   living: { title: 'Living', load: () => import('./pages/living.js') },
   regions: { title: 'Regions', load: () => import('./pages/regions.js') },
-  compare: { title: 'Compare' },
-  data: { title: 'Data' },
-  about: { title: 'About' },
+  compare: { title: 'Compare', load: () => import('./pages/compare.js') },
+  data: { title: 'Data', load: () => import('./pages/data.js') },
+  about: { title: 'About', load: () => import('./pages/about.js') },
 };
 
-const pendingDescriptions = {
-  compare: 'International and within-Korea comparisons are being prepared for this desk.',
-  data: 'The searchable catalogue and CSV export are being prepared for this desk.',
-  about: 'The full source register, definitions and accessibility statement are being prepared for this desk.',
-};
 
 let renderVersion = 0;
 
@@ -59,11 +54,6 @@ function updateNavigation(name) {
   }
 }
 
-function pendingMarkup(name) {
-  const number = Object.keys(routes).indexOf(name) + 1;
-  return `
-    <div class="page route-pending"><div class="container pending-grid"><div><p class="eyebrow">NURI data desk · ${routes[name].title}</p><h1 class="page-title">A desk in<br>preparation.</h1><div class="pending-index" aria-hidden="true">${String(number).padStart(2, '0')}</div></div><section class="pending-panel" aria-labelledby="pending-title"><h2 id="pending-title">Not yet published</h2><p>${pendingDescriptions[name]}</p><p>The Overview, Population, Economy, Labour, Living and Regions desks are open now. This page is intentionally explicit about its status; no figures are shown until their sources and reference years are attached.</p><div class="pending-links"><a class="text-link" href="#/overview">Read the overview →</a><a class="text-link" href="#/regions">Explore regions →</a></div></section></div></div>`;
-}
 
 export async function navigate(hash) {
   const version = ++renderVersion;
@@ -75,15 +65,11 @@ export async function navigate(hash) {
   main.innerHTML = '<div class="route-loading" role="status">Opening the data desk…</div>';
 
   try {
-    if (route.load) {
-      const module = await route.load();
-      if (version !== renderVersion) return;
-      main.innerHTML = '';
-      main.classList.remove('page');
-      await module.render(main, query, { detail });
-    } else {
-      main.innerHTML = pendingMarkup(name);
-    }
+    const module = await route.load();
+    if (version !== renderVersion) return;
+    main.innerHTML = '';
+    main.classList.remove('page');
+    await module.render(main, query, { detail });
   } catch (error) {
     if (version !== renderVersion) return;
     console.error(error);
