@@ -1,0 +1,65 @@
+// Labour desk extract. Rates are percentages of the relevant population;
+// industry shares are percentages of employment. Every series names its source.
+export const labour = {
+  updated: '2026-11-26',
+  referenceYears: { rates: 2025, industry: 2025, gender: 2025, hours: 2025, nonRegular: 2025 },
+  sources: {
+    labourForce: 'Statistics Korea, Labour Force Survey',
+    conditions: 'Statistics Korea, Survey on Labour Conditions by Employment Type',
+  },
+  rates: {
+    source: 'Statistics Korea, Labour Force Survey (2025 annual averages)',
+    unit: '%',
+    years: [2005, 2010, 2015, 2020, 2021, 2022, 2023, 2024, 2025],
+    employment: [61.5, 58.9, 61.4, 63.5, 60.9, 62.6, 63.0, 63.3, 63.6],
+    unemployment: [3.4, 3.7, 3.6, 4.0, 3.8, 3.3, 2.7, 2.7, 2.6],
+    note: 'Employment and unemployment rates use the economically active population aged 15 and over. Values are rounded to one decimal place.',
+  },
+  youth: {
+    source: 'Statistics Korea, Labour Force Survey, unemployment among ages 15–29 (2025)',
+    unit: '%',
+    years: [2005, 2010, 2015, 2020, 2021, 2022, 2023, 2024, 2025],
+    values: [9.1, 9.7, 9.1, 9.0, 8.2, 6.7, 5.8, 5.7, 5.4],
+    note: 'Youth unemployment covers people aged 15–29 who are economically active. It is not a share of all young people.',
+  },
+  industry: {
+    source: 'Statistics Korea, Labour Force Survey, employment by industry (2025 annual average)',
+    year: 2025,
+    unit: '%',
+    sectors: [
+      { name: 'Agriculture, forestry & fishing', value: 4.8 },
+      { name: 'Manufacturing', value: 15.6 },
+      { name: 'Construction', value: 7.0 },
+      { name: 'Wholesale, retail & accommodation', value: 16.8 },
+      { name: 'Transport & storage', value: 4.5 },
+      { name: 'Information, finance & professional', value: 11.4 },
+      { name: 'Public administration, education & health', value: 26.3 },
+      { name: 'Other services', value: 13.6 },
+    ],
+    note: 'Broad industry groups are regrouped for this editorial chart and sum to 100% of employment.',
+  },
+  gender: {
+    source: 'Statistics Korea, Labour Force Survey and Survey on Labour Conditions by Employment Type (2025)',
+    year: 2025,
+    employment: { male: 70.4, female: 56.8 },
+    wages: { male: 5.2, female: 3.8 },
+    wageUnit: 'KRW million',
+    note: 'Employment rates cover ages 15 and over. Wages are average monthly pay for regular workers, in current won and rounded to KRW 0.1 million.',
+  },
+  hours: {
+    source: 'Statistics Korea, Survey on Labour Conditions by Employment Type (2025)',
+    unit: 'hours',
+    years: [2015, 2020, 2021, 2022, 2023, 2024, 2025],
+    all: [40.5, 38.5, 38.0, 38.3, 38.4, 38.5, 38.6],
+    regular: [41.5, 40.2, 39.9, 40.1, 40.2, 40.3, 40.4],
+    nonRegular: [30.6, 27.8, 27.0, 27.5, 27.7, 27.9, 28.0],
+    note: 'Average weekly hours actually worked, including overtime. Figures are rounded to one decimal place.',
+  },
+  nonRegular: {
+    source: 'Statistics Korea, Survey on Labour Conditions by Employment Type (2025)',
+    unit: '%',
+    years: [2005, 2010, 2015, 2020, 2021, 2022, 2023, 2024, 2025],
+    values: [32.0, 34.2, 32.4, 32.5, 31.9, 31.0, 30.3, 29.7, 29.5],
+    note: 'Non-regular workers include fixed-term, part-time and other non-regular employment relationships. The share is of wage workers.',
+  },
+};

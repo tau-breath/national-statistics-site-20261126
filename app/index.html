@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NURI is an independent data desk for the Republic of Korea's national statistics, with clear sources, reference years and units.">
+  <meta name="color-scheme" content="light dark">
+  <title>NURI — Republic of Korea national statistics</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHJlY3Qgd2lkdGg9IjM2IiBoZWlnaHQ9IjM2IiByeD0iNiIgZmlsbD0iIzE4MmIyOSIvPjxjaXJjbGUgY3g9IjE4IiBjeT0iMTgiIHI9IjEzIiBmaWxsPSJub25lIiBzdHJva2U9IiNmNWYxZTgiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHBhdGggZD0iTTkgMjIuNSAxOCA4bDkgMTQuNU0xMi41IDE4aDExTTkgMjdoMTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YwOGE3MyIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48L3N2Zz4=">
+  <link rel="stylesheet" href="./style.css">
+  <script>
+    (() => {
+      let theme = 'light';
+      try {
+        const saved = localStorage.getItem('nuri-theme');
+        if (saved === 'dark' || saved === 'light') theme = saved;
+        else if (matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+      } catch { /* Storage can be unavailable in a private browser. */ }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#/overview" aria-label="NURI home">
+        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="15.5"></circle>
+          <path d="M9 22.5 18 8l9 14.5M12.5 18h11M9 27h18"></path>
+        </svg>
+        <span class="brand-name">NURI</span>
+        <span class="brand-descriptor">Korea<br>in numbers</span>
+      </a>
+      <button class="icon-button nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+      <nav class="primary-navigation" id="primary-navigation" aria-label="Primary navigation">
+        <a href="#/overview" data-route="overview">Overview</a>
+        <a href="#/population" data-route="population">Population</a>
+        <a href="#/economy" data-route="economy">Economy</a>
+        <a href="#/labour" data-route="labour">Labour</a>
+        <a href="#/living" data-route="living">Living</a>
+        <a href="#/regions" data-route="regions">Regions</a>
+        <a href="#/compare" data-route="compare">Compare</a>
+        <a href="#/data" data-route="data">Data</a>
+        <a href="#/about" data-route="about">About</a>
+      </nav>
+      <div class="header-actions">
+        <a class="search-entry" href="#/data?focus=search" aria-label="Search the indicator catalogue">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+          <span>Find a figure</span>
+          <kbd>/</kbd>
+        </a>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"></path></svg>
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <div class="route-loading" role="status">Opening the data desk…</div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">NURI</span>
+        <p>An independent desk for public numbers.<br>Sources belong to their publishers.</p>
+      </div>
+      <div class="footer-note">
+        <span class="eyebrow">Source summary</span>
+        <p>Statistics Korea / KOSIS · Bank of Korea · OECD · World Bank</p>
+      </div>
+      <div class="footer-note footer-meta">
+        <span class="eyebrow">Publication</span>
+        <p>Updated 26 November 2026<br>Editorial extract · <a href="#/about">Licence &amp; method</a></p>
+      </div>
+    </div>
+  </footer>
+  <noscript><p class="noscript-note">NURI’s route modules need JavaScript. No network connection is needed.</p></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
