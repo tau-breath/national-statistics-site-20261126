@@ -1,6 +1,7 @@
 import { horizontalBars, wireCharts } from '../charts.js';
 import { escapeHtml, number, sortableTable, sourceNote } from '../format.js';
 import { regions } from '../data/regions.js';
+import { createAtlas } from './regions-atlas.js';
 
 const indicatorMap = new Map(regions.indicators.map((indicator) => [indicator.key, indicator]));
 
@@ -28,8 +29,7 @@ function renderExplorer(main) {
   let indicatorKey = 'population';
   let query = '';
 
-  main.innerHTML = `
-    <div class="page">
+  main.innerHTML = `    <div class="page">
       <header class="page-header">
         <div class="container page-header-grid">
           <div><p class="eyebrow">Republic of Korea · 대한민국</p><h1 class="page-title">Regions</h1><p class="page-intro">Seventeen first-level areas, one comparable field guide. Rank population, ageing, output, work and migration—or search for a province and open its full profile.</p></div>
@@ -37,7 +37,18 @@ function renderExplorer(main) {
         </div>
       </header>
 
-      <section class="container section" aria-label="Regions snapshot">
+      <section class="container section" id="region-explorer" aria-labelledby="explorer-title">
+        <div class="atlas-section-head">
+          <p class="eyebrow">01 · The atlas</p>
+          <h2 class="section-title" id="explorer-title">Seventeen areas, one measure at a time</h2>
+          <p class="section-deck atlas-section-deck">Pick a measure and an area; the map, the ranking and the table follow it.</p>
+        </div>
+        <div id="region-atlas-controls" class="atlas-control-bar"></div>
+        <div id="region-atlas-mount"></div>
+      </section>
+
+      <section class="container section" aria-label="The 17 areas at a glance">
+        <h2 class="eyebrow" style="margin-bottom:var(--space-4)">The 17 areas at a glance · 2025</h2>
         <div class="economy-snapshot">
           <div class="snapshot-main"><span class="eyebrow">First-level areas · 2025</span><span class="snapshot-value">17</span><span class="snapshot-caption">Metropolitan cities, provinces and Sejong</span></div>
           <div class="snapshot-item"><span class="eyebrow">Population across areas · 2025</span><span class="snapshot-value">${number(totalPopulation, 3)}<small>million</small></span><span class="snapshot-caption">Sum of the 17 area estimates</span></div>
@@ -47,12 +58,8 @@ function renderExplorer(main) {
         ${sourceNote([regions.sources.population, regions.sources.aged65, regions.sources.employmentRate], 'Area totals may differ slightly from national estimates because each published table is rounded independently.')}
       </section>
 
-      <section class="container section" id="region-explorer" aria-labelledby="explorer-title">
-        <div class="section-heading"><div><p class="eyebrow">01 · The 17-area explorer</p><h2 class="section-title" id="explorer-title">Choose a measure, then compare</h2><p class="section-deck">The chart ranks all matching areas from highest to lowest. The table keeps every measure together and can be sorted independently.</p></div><span class="as-of">2024–2025</span></div>
-        <div class="economy-controls" aria-label="Region explorer controls">
-          <div class="control-field"><label for="region-indicator">Rank by</label><select id="region-indicator">${regions.indicators.map((indicator) => `<option value="${indicator.key}" ${indicator.key === indicatorKey ? 'selected' : ''}>${indicator.label} (${regions.referenceYears[indicator.key]})</option>`).join('')}</select></div>
-          <div class="control-field region-search-field"><label for="region-search">Find an area</label><input id="region-search" type="search" placeholder="Name, Hangul or romanisation" autocomplete="off"></div>
-        </div>
+      <section class="container section" id="region-ranking" aria-labelledby="ranking-title">
+        <div class="section-heading"><div><p class="eyebrow">02 · The ranking</p><h2 class="section-title" id="ranking-title">The same measure, ranked</h2><p class="section-deck">Matching areas rank highest to lowest. The table keeps every measure together and can be sorted independently.</p></div><span class="as-of">2024–2025</span></div>
         <p class="sr-only" id="region-status" data-region-status role="status" aria-live="polite">Showing all 17 areas ranked by population.</p>
         <div id="region-chart-mount"></div>
         <h3 class="section-title region-table-title">All figures in one table</h3>
@@ -92,7 +99,7 @@ function renderExplorer(main) {
     if (ranked.length) {
       const chart = horizontalBars({
         ...titleAndDescription(`${indicator.label} by first-level area, ${regions.referenceYears[indicatorKey]}. Unit: ${indicator.unit}. Ranked highest to lowest.`),
-        id: 'region-ranking',
+        id: 'region-ranking-bars',
         items: ranked.map((area, index) => ({ name: area.name, label: `${index + 1}. ${area.name}`, value: area[indicatorKey] })),
         unit: indicator.unit,
         digits: indicator.digits,
@@ -118,13 +125,15 @@ function renderExplorer(main) {
     main.querySelector('#region-status').textContent = `Showing ${ranked.length} of 17 areas ranked by ${indicator.label.toLowerCase()}, ${regions.referenceYears[indicator.key]}.`;
   }
 
-  main.querySelector('#region-indicator').addEventListener('change', (event) => {
-    indicatorKey = event.target.value;
-    draw();
-  });
-  main.querySelector('#region-search').addEventListener('input', (event) => {
-    query = event.target.value;
-    draw();
+  let selectedSlug = null;
+  const atlas = createAtlas(main.querySelector('#region-atlas-controls'), main.querySelector('#region-atlas-mount'), {
+    regions,
+    metric: indicatorKey,
+    selected: selectedSlug,
+    query,
+    onSelectArea: (slug) => { selectedSlug = slug; atlas.update({ selected: slug }); },
+    onSelectMetric: (key) => { indicatorKey = key; atlas.update({ metric: key }); draw(); },
+    onQuery: (value) => { query = value; atlas.update({ query: value }); draw(); },
   });
 
   draw();

@@ -19,6 +19,16 @@ export async function render(main, query = new URLSearchParams()) {
         </div>
       </header>
 
+      <section class="container section" aria-labelledby="catalogue-title">
+        <div class="section-heading"><div><p class="eyebrow">Search and filter</p><h2 class="section-title" id="catalogue-title">Find a figure</h2><p class="section-deck">Search matches indicator names, themes, units, sources and reference years. The download always contains exactly the rows currently shown.</p></div></div>
+        <div class="economy-controls">
+          <div class="region-search-field control-field"><label for="catalog-search">Search indicators</label><input id="catalog-search" type="search" placeholder="Try “fertility” or “Bank of Korea”" autocomplete="off" aria-controls="catalog-table"></div>
+          <div class="control-field"><span id="catalog-theme-label">Theme</span><div class="filter-chips" role="group" aria-labelledby="catalog-theme-label"><button type="button" data-catalog-theme="All" aria-pressed="true">All</button>${catalogThemes.map((theme) => `<button type="button" data-catalog-theme="${escapeHtml(theme)}" aria-pressed="false">${escapeHtml(theme)}</button>`).join('')}</div></div>
+        </div>
+        <div class="catalog-result-bar"><p id="catalog-count" role="status" aria-live="polite" aria-atomic="true"></p><button class="button-link" id="catalog-download" type="button" aria-describedby="download-status">Download the rows shown (CSV)</button><p class="sr-only" id="download-status" role="status" aria-live="polite" aria-atomic="true"></p></div>
+        <div id="catalog-table"></div>
+      </section>
+
       <section class="container section" aria-label="Catalogue summary">
         <div class="economy-snapshot">
           <div class="snapshot-main"><span class="eyebrow">Published indicators</span><span class="snapshot-value">${catalogSummary.count}</span><span class="snapshot-caption">One row per named series or table</span></div>
@@ -27,16 +37,6 @@ export async function render(main, query = new URLSearchParams()) {
           <div class="snapshot-item"><span class="eyebrow">Export</span><span class="snapshot-value">CSV</span><span class="snapshot-caption">Built locally from visible rows</span></div>
         </div>
         ${sourceNote('NURI indicator catalogue, compiled from the named Statistics Korea / KOSIS, Bank of Korea, Korea Customs Service, OECD and World Bank extracts', 'A catalogue row describes a series; follow its link for the chart, units and method.')}
-      </section>
-
-      <section class="container section" aria-labelledby="catalogue-title">
-        <div class="section-heading"><div><p class="eyebrow">Search and filter</p><h2 class="section-title" id="catalogue-title">Find a figure</h2><p class="section-deck">Search matches indicator names, themes, units, sources and reference years. The download always contains exactly the rows currently shown.</p></div></div>
-        <div class="catalog-controls">
-          <div class="region-search-field control-field"><label for="catalog-search">Search indicators</label><input id="catalog-search" type="search" placeholder="Try “fertility” or “Bank of Korea”" autocomplete="off"></div>
-          <div class="filter-chips" role="group" aria-label="Filter by theme"><button type="button" data-catalog-theme="All" aria-pressed="true">All</button>${catalogThemes.map((theme) => `<button type="button" data-catalog-theme="${escapeHtml(theme)}" aria-pressed="false">${escapeHtml(theme)}</button>`).join('')}</div>
-        </div>
-        <div class="catalog-result-bar"><p id="catalog-count" role="status" aria-live="polite"></p><button class="button-link" id="catalog-download" type="button">Download visible rows as CSV</button><p class="sr-only" id="download-status" role="status" aria-live="polite"></p></div>
-        <div id="catalog-table"></div>
       </section>
 
       <section class="container section onward-section" aria-label="Continue reading">
@@ -67,7 +67,17 @@ export async function render(main, query = new URLSearchParams()) {
     count.textContent = `Showing ${visibleRows.length} of ${catalog.length} indicators${theme === 'All' ? '' : ` in ${theme}`}.`;
     download.disabled = visibleRows.length === 0;
     if (!visibleRows.length) {
-      tableMount.innerHTML = '<p class="empty-state">No indicators match these filters. Clear the search or choose another theme.</p>';
+      const queryDescription = term ? ` “${escapeHtml(term)}”` : '';
+      const themeDescription = theme === 'All' ? '' : ` in ${escapeHtml(theme)}`;
+      tableMount.innerHTML = `<div class="empty-state"><p>No indicators match${queryDescription}${themeDescription}. Clear the search and show every indicator.</p><button class="button-link" type="button" data-catalog-reset>Clear search and show all indicators</button></div>`;
+      tableMount.querySelector('[data-catalog-reset]').addEventListener('click', () => {
+        search.value = '';
+        theme = 'All';
+        main.querySelectorAll('[data-catalog-theme]').forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.catalogTheme === 'All')));
+        downloadStatus.textContent = '';
+        update();
+        search.focus();
+      });
       return;
     }
     tableMount.innerHTML = `
@@ -96,7 +106,7 @@ export async function render(main, query = new URLSearchParams()) {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'nuri-visible-indicators.csv';
+    anchor.download = 'nuri-indicators.csv';
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
